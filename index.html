@@ -1,10 +1,325 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 <head>
-    <title>My Personal Website</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anrui Wang</title>
+    <meta name="description" content="Anrui Wang — CS undergraduate working on AI for Science: single-cell and graph representation learning.">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+    <!-- Set theme before paint to avoid flash -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+      :root {
+        --bg:#fafafa; --surface:#ffffff; --text:#1a1a1a; --muted:#6b7280;
+        --border:#e5e7eb; --accent:#2563eb; --accent-hover:#1d4ed8;
+        --maxw:760px;
+        --sans:'Inter',system-ui,-apple-system,sans-serif;
+        --display:'Space Grotesk',var(--sans);
+        --mono:'JetBrains Mono',ui-monospace,monospace;
+      }
+      [data-theme="dark"] {
+        --bg:#0d1117; --surface:#161b22; --text:#e6edf3; --muted:#8b949e;
+        --border:#30363d; --accent:#60a5fa; --accent-hover:#93c5fd;
+      }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html { scroll-behavior:smooth; }
+      body {
+        font-family:var(--sans); font-size:17px; line-height:1.65;
+        color:var(--text); background:var(--bg);
+        -webkit-font-smoothing:antialiased; overflow-x:hidden;
+        transition:background .3s ease, color .3s ease;
+      }
+      a { color:var(--accent); text-decoration:none; }
+      a:hover { color:var(--accent-hover); }
+      h1,h2,h3 { font-family:var(--display); line-height:1.2; font-weight:700; }
+      .container { max-width:var(--maxw); margin:0 auto; padding:0 24px; }
+      section { padding:56px 0; }
+      .section-label {
+        font-family:var(--mono); font-size:.8rem; font-weight:500;
+        color:var(--accent); letter-spacing:.02em; margin-bottom:20px;
+        display:block; text-transform:uppercase;
+      }
+      :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:3px; }
+
+      /* Grain overlay */
+      .grain {
+        position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.035;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* Nav */
+      .nav {
+        position:sticky; top:0; z-index:10;
+        backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+        background:color-mix(in srgb, var(--bg) 78%, transparent);
+        border-bottom:1px solid var(--border);
+      }
+      .nav-inner {
+        max-width:var(--maxw); margin:0 auto; padding:12px 24px;
+        display:flex; align-items:center; justify-content:space-between;
+      }
+      .nav-brand { font-family:var(--display); font-weight:700; color:var(--text); font-size:1.05rem; }
+      .nav-links { display:flex; gap:22px; align-items:center; }
+      .nav-links a { color:var(--muted); font-size:.92rem; font-weight:500; }
+      .nav-links a:hover { color:var(--text); }
+      .theme-toggle {
+        background:none; border:1px solid var(--border); color:var(--text);
+        width:34px; height:34px; border-radius:8px; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center;
+        transition:border-color .2s ease, color .2s ease;
+      }
+      .theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
+      @media (max-width:600px) {
+        .nav-links { gap:14px; }
+        .nav-links a:not(.nav-cv) { display:none; }  /* keep it clean on mobile; CV+toggle stay */
+      }
+
+      /* Hero / About / News */
+      .hero { padding:72px 0 40px; position:relative; z-index:2; }
+      .hero-inner { display:flex; gap:32px; align-items:center; }
+      .avatar {
+        border-radius:50%; object-fit:cover; flex-shrink:0;
+        border:1px solid var(--border); box-shadow:0 4px 24px rgba(0,0,0,.08);
+      }
+      .hero-text h1 { font-size:2.6rem; letter-spacing:-.02em; }
+      .hero-tagline { font-size:1.15rem; color:var(--text); margin-top:6px; }
+      .hero-affil { color:var(--muted); margin-top:2px; }
+      .hero-links { display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; font-size:.95rem; }
+      .hero-links a, .placeholder-link { display:inline-flex; align-items:center; gap:7px; }
+      .placeholder-link { color:var(--muted); font-style:italic; }
+      .prose { color:var(--text); font-size:1.05rem; }
+      .prose em { font-style:italic; color:var(--accent); }
+      .news-list { display:flex; flex-direction:column; gap:12px; }
+      .news-list li { display:flex; gap:16px; align-items:baseline; }
+      .news-date {
+        font-family:var(--mono); font-size:.82rem; color:var(--muted);
+        flex:0 0 74px; white-space:nowrap;
+      }
+      @media (max-width:600px) {
+        .hero-inner { flex-direction:column; text-align:center; gap:20px; }
+        .hero-links { justify-content:center; }
+        .hero-text h1 { font-size:2.1rem; }
+        .news-list li { flex-direction:column; gap:2px; }
+      }
+
+      /* Research */
+      .pub { display:flex; gap:22px; padding:22px 0; border-top:1px solid var(--border); }
+      .pub:first-of-type { border-top:none; }
+      .pub-thumb {
+        flex:0 0 140px; height:96px; border-radius:10px; border:1px solid var(--border);
+      }
+      .thumb-a { background:linear-gradient(135deg,#2563eb22,#7c3aed22); }
+      .thumb-b { background:linear-gradient(135deg,#0891b222,#2563eb22); }
+      [data-theme="dark"] .thumb-a { background:linear-gradient(135deg,#60a5fa2e,#a78bfa2e); }
+      [data-theme="dark"] .thumb-b { background:linear-gradient(135deg,#22d3ee2e,#60a5fa2e); }
+      .pub-title { font-size:1.18rem; }
+      .pub-meta { font-family:var(--mono); font-size:.82rem; color:var(--muted); margin:5px 0 10px; }
+      .pub-desc { font-size:.98rem; color:var(--text); }
+      .pub-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .pub-tags span {
+        font-family:var(--mono); font-size:.72rem; color:var(--muted);
+        border:1px solid var(--border); border-radius:999px; padding:3px 10px;
+      }
+      @media (max-width:600px) {
+        .pub { flex-direction:column; gap:14px; }
+        .pub-thumb { flex-basis:auto; width:100%; height:80px; }
+      }
+
+      /* Skills, Coursework, Contact, Footer */
+      .skills { display:flex; flex-direction:column; gap:14px; }
+      .skills > div { display:flex; gap:18px; align-items:baseline; }
+      .skills dt {
+        font-family:var(--mono); font-size:.82rem; color:var(--accent);
+        flex:0 0 130px; font-weight:500;
+      }
+      .skills dd { color:var(--text); font-size:.98rem; }
+      .footer {
+        border-top:1px solid var(--border); padding:28px 0; margin-top:24px;
+        position:relative; z-index:2;
+      }
+      .footer .container { display:flex; justify-content:space-between; align-items:center; }
+      .footer span { color:var(--muted); font-size:.9rem; }
+      .footer a { color:var(--muted); font-size:1.2rem; }
+      .footer a:hover { color:var(--accent); }
+      @media (max-width:600px) {
+        .skills > div { flex-direction:column; gap:2px; }
+        .skills dt { flex-basis:auto; }
+      }
+
+      .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+      .reveal.visible { opacity:1; transform:none; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior:auto; }
+        .reveal { opacity:1; transform:none; transition:none; }
+      }
+      .hero-links a, .nav-links a, .footer a { transition:color .2s ease; }
+    </style>
+    <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
-    <h1>Welcome to My Website</h1>
-    <p>This is my personal website hosted on GitHub Pages.</p>
+    <div class="grain" aria-hidden="true"></div>
+
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="nav-brand" href="#top">Anrui Wang</a>
+        <div class="nav-links">
+          <a href="#about">About</a>
+          <a href="#research">Research</a>
+          <a href="#skills">Skills</a>
+          <a class="nav-cv" href="cv/cv.pdf">CV</a>
+          <a href="#contact">Contact</a>
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="top">
+      <header class="hero">
+        <div class="container hero-inner">
+          <img class="avatar" src="https://github.com/ENNCELADUS.png" alt="Anrui Wang" width="132" height="132" loading="eager">
+          <div class="hero-text">
+            <h1>Anrui Wang</h1>
+            <p class="hero-tagline">CS undergraduate &middot; AI for Science</p>
+            <p class="hero-affil">[ShanghaiTech University]</p>
+            <div class="hero-links">
+              <span class="placeholder-link"><i class="fa-regular fa-envelope" aria-hidden="true"></i> [arwang@shanghaitech.edu.cn]</span>
+              <a href="cv/cv.pdf"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> CV</a>
+              <a href="https://github.com/ENNCELADUS"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="about" class="reveal">
+        <div class="container">
+          <h2 class="section-label">01 / About</h2>
+          <p class="prose">I'm an undergraduate computer science student working at the intersection of machine learning and biology — <em>AI for Science</em>. I'm drawn to problems where learning the right representation of noisy, high-dimensional biological data turns into predictions you can actually trust. My current projects live in single-cell genomics and molecular networks, but my interests run broadly across machine learning for the life sciences, and I'm looking for research opportunities and collaborations.</p>
+        </div>
+      </section>
+
+      <section id="news" class="reveal">
+        <div class="container">
+          <h2 class="section-label">02 / News</h2>
+          <ul class="news-list">
+            <li><span class="news-date">Jan 2026</span><span>Began research with Prof. Xuming He on topology-constrained deep learning for inductive interactome reconstruction.</span></li>
+            <li><span class="news-date">Nov 2025</span><span>Started research with Prof. Jie Zheng on multi-omics modeling for synthetic-lethality prediction.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="research" class="reveal">
+        <div class="container">
+          <h2 class="section-label">03 / Research</h2>
+
+          <article class="pub">
+            <div class="pub-thumb thumb-a" aria-hidden="true"></div>
+            <div class="pub-body">
+              <h3 class="pub-title">Synthetic-Lethality Prediction via STATE-Based Multi-Omics Modeling</h3>
+              <p class="pub-meta">Supervised by Prof. Jie Zheng · Nov 2025 – present</p>
+              <p class="pub-desc">Predicting synthetic-lethal gene pairs for cancer-selective drug-target prioritization by integrating Perturb-seq perturbation transcriptomics, DepMap functional dependency (CRISPR GeneEffect), and ESM2 protein-sequence embeddings. Models perturbation responses as cell-state representations via a prototype-based distribution-regression approach that recovers dependency signal missed by pseudobulk and attention baselines.</p>
+              <div class="pub-tags">
+                <span>Perturb-seq</span><span>DepMap</span><span>scVI</span><span>ESM2</span><span>distribution regression</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="pub">
+            <div class="pub-thumb thumb-b" aria-hidden="true"></div>
+            <div class="pub-body">
+              <h3 class="pub-title">Topology-Constrained Inductive Interactome Reconstruction</h3>
+              <p class="pub-meta">Supervised by Prof. Xuming He · Jan 2026 – present</p>
+              <p class="pub-desc">Reframes protein–protein interaction prediction from independent pairwise classification into inductive reconstruction of the full interaction network, using a topology-constrained conditional generator (pairwise compatibility, hub propensity, community membership, set-level density) distilled from a masked-edge topology teacher while staying strictly inductive on intrinsic ESM protein features.</p>
+              <div class="pub-tags">
+                <span>GNN</span><span>graph generation</span><span>topology</span><span>ESM</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills" class="reveal">
+        <div class="container">
+          <h2 class="section-label">04 / Skills</h2>
+          <dl class="skills">
+            <div><dt>Programming</dt><dd>Python, PyTorch</dd></div>
+            <div><dt>ML / Tooling</dt><dd>HuggingFace Accelerate, single-cell foundation models, ESM series, graph neural networks</dd></div>
+            <div><dt>Coding Agents</dt><dd>Claude Code, Codex</dd></div>
+            <div><dt>Domains</dt><dd>single-cell genomics, cancer dependency (DepMap), synthetic lethality, protein–protein interaction networks</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="coursework" class="reveal">
+        <div class="container">
+          <h2 class="section-label">05 / Coursework</h2>
+          <p class="prose">Machine Learning &middot; Deep Learning &middot; AI for Science and Engineering &middot; Bioinformatics</p>
+        </div>
+      </section>
+
+      <section id="contact" class="reveal">
+        <div class="container">
+          <h2 class="section-label">Contact</h2>
+          <p class="prose">Reach me at <span class="placeholder-link">[arwang@shanghaitech.edu.cn]</span>, or find my code on <a href="https://github.com/ENNCELADUS">GitHub</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <span>© 2026 Anrui Wang</span>
+        <a href="https://github.com/ENNCELADUS" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+      </div>
+    </footer>
+
+    <script>
+      // Theme toggle
+      (function () {
+        var btn = document.getElementById('themeToggle');
+        var icon = btn.querySelector('i');
+        function sync() {
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          var next = dark ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var els = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window) ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach(function (el) { el.classList.add('visible'); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
 </body>
 </html>
